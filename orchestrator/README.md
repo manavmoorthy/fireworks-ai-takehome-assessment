@@ -5,9 +5,9 @@ Lambda functions for orchestrating KYC document processing workflows.
 ## Architecture
 
 ```
-Upload API → SQS Queue → Classification Lambda → Extraction Lambda (future)
-                ↓
-           Update RDS
+Upload API → SQS Queue → Classification Lambda → Extraction Lambda
+                                 ↓                       ↓
+                           Update RDS                Update RDS
 ```
 
 ## Components
@@ -62,38 +62,3 @@ cd extract_document
 sam build
 sam deploy --guided
 ```
-
-## Environment Setup
-
-All Lambdas require:
-- Database access (RDS in VPC)
-- Fireworks AI API key
-- S3 read access (via presigned URLs)
-
-## Monitoring
-
-```bash
-# View all Lambda logs
-aws logs tail /aws/lambda/ClassifyDocumentFunction --follow
-aws logs tail /aws/lambda/ExtractDocumentFunction --follow
-
-# Monitor SQS queue
-aws sqs get-queue-attributes \
-  --queue-url https://sqs.us-east-1.amazonaws.com/ACCOUNT/fireworks-ai-kyc-jobs \
-  --attribute-names All
-```
-
-## Error Handling
-
-- **Retry logic**: SQS visibility timeout + DLQ after 3 retries
-- **Logging**: All errors logged to CloudWatch
-- **Database**: Transactions with rollback on error
-- **Status tracking**: Documents marked as FAILED on unrecoverable errors
-
-## Future Enhancements
-
-1. Add extraction Lambda
-2. Implement retry with exponential backoff
-3. Add human-in-the-loop for low confidence
-4. Implement webhook notifications
-5. Add metrics and alarms
