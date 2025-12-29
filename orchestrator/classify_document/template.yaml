@@ -1,0 +1,71 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Document Classification Lambda Function
+
+Parameters:
+  DatabaseUrl:
+    Type: String
+    Description: PostgreSQL database connection URL
+    NoEcho: true
+
+  FireworksApiKey:
+    Type: String
+    Description: Fireworks AI API key
+    NoEcho: true
+
+  FireworksModel:
+    Type: String
+    Default: accounts/fireworks/models/llama4-maverick-instruct-basic
+    Description: Fireworks AI model to use for classification
+
+  SQSQueueArn:
+    Type: String
+    Description: ARN of the SQS queue (fireworks-ai-kyc-jobs)
+
+  VpcId:
+    Type: String
+    Description: VPC ID for Lambda
+
+  SubnetIds:
+    Type: CommaDelimitedList
+    Description: Comma-separated list of subnet IDs
+
+  SecurityGroupId:
+    Type: String
+    Description: Security group ID for Lambda
+
+Resources:
+  ClassifyDocumentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: lambda_function.lambda_handler
+      Runtime: python3.11
+      Timeout: 60
+      MemorySize: 512
+      Environment:
+        Variables:
+          DATABASE_URL: !Ref DatabaseUrl
+          FIREWORKS_API_KEY: !Ref FireworksApiKey
+          FIREWORKS_MODEL: !Ref FireworksModel
+      VpcConfig:
+        SecurityGroupIds:
+          - !Ref SecurityGroupId
+        SubnetIds: !Ref SubnetIds
+      Policies:
+        - VPCAccessPolicy: {}
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !Ref SQSQueueArn
+            BatchSize: 10
+
+Outputs:
+  ClassifyDocumentFunctionArn:
+    Description: ARN of the classification Lambda function
+    Value: !GetAtt ClassifyDocumentFunction.Arn
+
+  ClassifyDocumentFunctionName:
+    Description: Name of the classification Lambda function
+    Value: !Ref ClassifyDocumentFunction

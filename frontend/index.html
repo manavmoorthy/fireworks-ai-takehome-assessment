@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYC Document Processing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>KYC Document Processing</h1>
+            <div class="header-actions">
+                <button id="uploadBtn" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                    </svg>
+                    Upload Document
+                </button>
+                <button id="exportBtn" class="btn btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                    Export CSV
+                </button>
+            </div>
+        </header>
+
+        <!-- Document List Page -->
+        <div id="listPage" class="page active">
+            <div class="filters">
+                <button id="refreshBtn" class="btn btn-small">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                    </svg>
+                    Refresh
+                </button>
+            </div>
+
+            <div id="documentsTable" class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="col-doc-id">Document ID</th>
+                            <th>Type</th>
+                            <th class="col-status">
+                                <div class="status-header">
+                                    <span>Status</span>
+                                    <select id="statusFilter" class="status-filter-dropdown">
+                                        <option value="">All</option>
+                                        <option value="PROCESSING">Processing</option>
+                                        <option value="COMPLETED">Completed</option>
+                                        <option value="PARTIAL">Partial</option>
+                                        <option value="FAILED">Failed</option>
+                                    </select>
+                                </div>
+                            </th>
+                            <th>Created</th>
+                            <th>Updated</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="documentsList">
+                        <tr>
+                            <td colspan="6" class="loading">Loading documents...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button id="prevPage" class="btn btn-small" disabled>Previous</button>
+                <span id="pageInfo">Page 1</span>
+                <button id="nextPage" class="btn btn-small">Next</button>
+            </div>
+        </div>
+
+        <!-- Document Detail Page -->
+        <div id="detailPage" class="page">
+            <div class="detail-header">
+                <button id="backBtn" class="btn btn-small">← Back to List</button>
+            </div>
+
+            <div id="documentDetail" class="detail-content">
+                <div class="loading">Loading document details...</div>
+            </div>
+        </div>
+
+        <!-- Upload Modal -->
+        <div id="uploadModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Upload Document</h2>
+                <form id="uploadForm">
+                    <div class="form-group">
+                        <label for="fileInput">Select Document (Image)</label>
+                        <input type="file" id="fileInput" accept="image/*" required>
+                        <div id="filePreview"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelUpload">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Upload</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

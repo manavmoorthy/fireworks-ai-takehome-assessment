@@ -1,0 +1,63 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Lambda function to invoke Step Functions from SQS messages
+
+Parameters:
+  StateMachineArn:
+    Type: String
+    Description: ARN of the Step Functions state machine to invoke
+    Default: arn:aws:states:us-east-1:123456789012:stateMachine:KYCProcessingStateMachine
+
+  SQSQueueArn:
+    Type: String
+    Description: ARN of the SQS queue that triggers this Lambda
+    Default: arn:aws:sqs:us-east-1:123456789012:fireworks-ai-kyc-jobs
+
+Resources:
+  InvokeOrchestrationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: InvokeOrchestrationFunction
+      Handler: lambda_function.lambda_handler
+      Runtime: python3.11
+      CodeUri: .
+      Description: Invokes Step Functions state machine from SQS messages
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref StateMachineArn
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - states:StartExecution
+              Resource: !Ref StateMachineArn
+        - SQSPollerPolicy:
+            QueueName: fireworks-ai-kyc-jobs
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !Ref SQSQueueArn
+            BatchSize: 10
+            Enabled: true
+
+  InvokeOrchestrationLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${InvokeOrchestrationFunction}
+      RetentionInDays: 7
+
+Outputs:
+  InvokeOrchestrationFunctionArn:
+    Description: ARN of the invoke orchestration Lambda function
+    Value: !GetAtt InvokeOrchestrationFunction.Arn
+
+  InvokeOrchestrationFunctionName:
+    Description: Name of the invoke orchestration Lambda function
+    Value: !Ref InvokeOrchestrationFunction
+
+  LogGroupName:
+    Description: CloudWatch Logs group name
+    Value: !Ref InvokeOrchestrationLogGroup

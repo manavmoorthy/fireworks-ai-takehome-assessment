@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.aws-sam/
+venv/
+.venv/
+*.log
+alembic/versions/*.py
+!alembic/versions/.gitkeep
